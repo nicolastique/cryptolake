@@ -1,0 +1,42 @@
+version: 2
+
+models:
+  - name: stg_coin_markets
+    description: Cleaned raw snapshots, one row per coin per day.
+    columns:
+      - name: coin_id
+        data_tests: [not_null]
+      - name: snapshot_date
+        data_tests: [not_null]
+      - name: price_usd
+        data_tests: [not_null]
+
+  - name: dim_coin
+    description: One row per coin with latest attributes.
+    columns:
+      - name: coin_id
+        data_tests: [unique, not_null]
+
+  - name: fct_coin_daily
+    description: Daily price/market-cap facts with daily return.
+    columns:
+      - name: coin_day_key
+        data_tests: [unique, not_null]
+      - name: coin_id
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_coin')
+              field: coin_id
+
+  - name: mart_coin_metrics
+    description: Moving averages, volatility and rank movement per coin per day.
+    columns:
+      - name: coin_id
+        data_tests: [not_null]
+
+  - name: mart_market_overview
+    description: Market-wide totals and BTC dominance per day.
+    columns:
+      - name: snapshot_date
+        data_tests: [unique, not_null]

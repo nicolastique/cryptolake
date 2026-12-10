@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Lint
+        run: ruff check .
+      - name: Unit tests
+        run: pytest -q
+
+  dbt:
+    runs-on: ubuntu-latest
+    services:
+      warehouse:
+        image: postgres:16
+        env:
+          POSTGRES_USER: warehouse
+          POSTGRES_PASSWORD: warehouse
+          POSTGRES_DB: warehouse
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U warehouse"
+          --health-interval 5s
+          --health-retries 10
+    env:
+      WAREHOUSE_HOST: localhost
+      WAREHOUSE_PORT: "5432"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install "dbt-core~=1.8.0" dbt-postgres==1.8.2 psycopg2-binary
+      - name: Seed a tiny raw table so models can compile and run
+        run: |
+          PYTHONPATH=src python - <<'EOF'
+          from cryptolake import load
+          records = [
+              {"id": "bitcoin", "symbol": "btc", "name": "Bitcoin", "current_price": 100.0,
+               "market_cap": 1000, "market_cap_rank": 1, "total_volume": 10},
+              {"id": "ethereum", "symbol": "eth", "name": "Ethereum", "current_price": 10.0,
+               "market_cap": 500, "market_cap_rank": 2, "total_volume": 5},
+          ]
+          load.load_snapshot(records, "2026-12-09")
+          load.load_snapshot(records, "2026-12-10")
+          EOF
+      - name: dbt run + test
+        working-directory: dbt
+        run: |
+          dbt run --profiles-dir .
+          dbt test --profiles-dir .

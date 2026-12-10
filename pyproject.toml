@@ -1,0 +1,17 @@
+[project]
+name = "cryptolake"
+version = "0.1.0"
+description = "Batch ELT pipeline for crypto market data: Airflow, SeaweedFS (S3), Postgres, dbt, Metabase."
+requires-python = ">=3.11"
+dependencies = ["requests", "boto3", "psycopg2-binary"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "dags", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
