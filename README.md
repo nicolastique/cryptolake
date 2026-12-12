@@ -12,7 +12,7 @@ flowchart LR
     B -->|idempotent load| C[(Postgres warehouse<br/>schema raw)]
     C -->|dbt run| D[(schema analytics<br/>staging -> dim / fact -> marts)]
     D -->|dbt test| E[Data quality checks]
-    D --> F[Metabase dashboard]
+    D --> F[Metabase - BI layer]
     G[Airflow] -. orchestrates .-> A
     G -. orchestrates .-> B
     G -. orchestrates .-> C
