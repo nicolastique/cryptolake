@@ -25,7 +25,7 @@ flowchart LR
 | Data lake | SeaweedFS (S3-compatible) | Keeps the raw, immutable source of truth; any S3 store works |
 | Warehouse | PostgreSQL 16 | Simple, free, great for analytics at this scale |
 | Transformation | dbt (dbt-postgres) | Versioned SQL, lineage, tests, docs |
-| BI | Metabase | Dashboards on top of the marts |
+| BI | Metabase | BI layer included; connect it to the `analytics` schema to build dashboards |
 | Infra | Docker Compose | One-command, reproducible environment |
 | Quality | pytest, ruff, dbt tests, GitHub Actions | Code and data quality gates |
 
@@ -46,6 +46,7 @@ flowchart LR
 - **dbt isolated in its own virtualenv** inside the Airflow image to avoid dependency conflicts.
 - **Data quality is part of the DAG.** `dbt test` runs after every `dbt run` (uniqueness, not-null, referential integrity and a custom positivity test), and source freshness is declared.
 - **Snapshot semantics.** The markets endpoint only returns current data, so history is built up day by day by the daily schedule.
+- **Pinned dbt Core 1.8.** An unpinned `dbt-core` install resolves to 2.x, which does not support the Postgres adapter yet, so the dbt version is pinned in both the Docker image and CI.
 
 ## Quickstart
 
