@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/nicolastique/cryptolake/actions/workflows/ci.yml/badge.svg)](https://github.com/nicolastique/cryptolake/actions/workflows/ci.yml)
 
-A production-style **batch ELT pipeline** for cryptocurrency market data. It pulls the top coins from the CoinGecko public API every day, stores raw snapshots in a data lake, loads them into a warehouse, transforms them with dbt into analytics-ready models, and serves them in a BI dashboard. Everything runs locally with one command.
+A batch ELT pipeline for cryptocurrency market data. Every day it pulls the top 50 coins from the CoinGecko public API, stores the raw snapshots in an S3-compatible data lake, loads them into a Postgres warehouse, and transforms them with dbt into tested, analytics-ready models (daily returns, 7-day volatility, BTC dominance). Orchestrated with Airflow, with idempotent loads, retries and data quality tests; the whole stack runs locally with Docker Compose. Metabase is included for dashboards.
 
 ## Architecture
 
